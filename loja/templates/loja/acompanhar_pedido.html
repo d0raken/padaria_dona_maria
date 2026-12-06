@@ -1,0 +1,60 @@
+{% extends "loja/base.html" %}
+
+{% block title %}Acompanhar Pedido — Padaria da Maria{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h2 class="fw-bold mb-3">🔎 Acompanhar Pedido em Tempo Real</h2>
+        <p class="text-muted">Digite o código recebido ao finalizar seu pedido (ex.: <code>PM-A1B2C3</code>).</p>
+
+        <form method="get" class="d-flex gap-2 mb-4">
+            <input type="text" name="codigo" value="{{ codigo }}" class="form-control form-control-lg" placeholder="Digite o código do pedido">
+            <button type="submit" class="btn btn-padaria btn-lg">Consultar</button>
+        </form>
+
+        {% if nao_encontrado %}
+            <div class="alert alert-danger">
+                Nenhum pedido encontrado com o código <strong>{{ codigo }}</strong>. Verifique e tente novamente.
+            </div>
+        {% endif %}
+
+        {% if pedido %}
+            <div class="card card-produto p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <h4 class="fw-bold mb-0">Pedido {{ pedido.codigo }}</h4>
+                    <span class="badge bg-warning text-dark fs-6">{{ pedido.get_status_display }}</span>
+                </div>
+                <p class="mb-1"><strong>Cliente:</strong> {{ pedido.cliente_nome }}</p>
+                <p class="mb-1"><strong>Modalidade:</strong> {{ pedido.get_tipo_entrega_display }}</p>
+                {% if pedido.horario_retirada %}
+                    <p class="mb-1"><strong>Retirada agendada:</strong> {{ pedido.horario_retirada }}</p>
+                {% endif %}
+                {% if pedido.endereco_entrega %}
+                    <p class="mb-1"><strong>Endereço:</strong> {{ pedido.endereco_entrega }}</p>
+                {% endif %}
+                <p class="mb-3"><strong>Total:</strong> R$ {{ pedido.total|floatformat:2 }}</p>
+                <h6 class="fw-bold">Itens do Pedido</h6>
+                <ul class="mb-0">
+                    {% for item in pedido.itens.all %}
+                        <li>{{ item.quantidade }}x {{ item.produto.nome }} (R$ {{ item.subtotal|floatformat:2 }})</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+
+        {% if ultimos_pedidos %}
+            <div class="card card-produto p-3">
+                <h6 class="fw-bold text-muted mb-2">Últimos pedidos registrados (demonstração)</h6>
+                <div class="d-flex flex-wrap gap-2">
+                    {% for p in ultimos_pedidos %}
+                        <a href="?codigo={{ p.codigo }}" class="btn btn-sm btn-outline-padaria">
+                            {{ p.codigo }} ({{ p.get_status_display }})
+                        </a>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

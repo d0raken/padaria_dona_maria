@@ -1,0 +1,89 @@
+/* Identidade visual quente e artesanal da Padaria da Maria */
+:root {
+    --cor-primaria: #8B4513;
+    --cor-secundaria: #D97706;
+    --cor-creme: #FFFBF5;
+    --cor-marrom-escuro: #3E2723;
+    --cor-destaque-suave: #FEF3C7;
+}
+
+body {
+    background-color: var(--cor-creme);
+    color: var(--cor-marrom-escuro);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+.navbar-padaria {
+    background-color: var(--cor-marrom-escuro);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+}
+
+.hero-padaria {
+    background: linear-gradient(135deg, #4E2A17 0%, #8B4513 60%, #B45309 100%);
+    color: #fff;
+    border-radius: 1rem;
+}
+
+.badge-fornada {
+    background-color: #FEF3C7;
+    color: #92400E;
+    font-weight: 600;
+    border: 1px solid #F59E0B;
+}
+
+.card-produto {
+    border: 1px solid #F3E5D8;
+    border-radius: 1rem;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    background: #FFFFFF;
+}
+
+.card-produto:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 24px rgba(139, 69, 19, 0.12);
+}
+
+.emoji-vitrine {
+    font-size: 3.4rem;
+    line-height: 1;
+    background: #FFF7ED;
+    border-radius: 0.8rem;
+    padding: 1.2rem;
+    text-align: center;
+}
+
+.btn-padaria {
+    background-color: var(--cor-primaria);
+    color: #fff;
+    border: none;
+}
+
+.btn-padaria:hover {
+    background-color: #6F350D;
+    color: #fff;
+}
+
+.btn-outline-padaria {
+    border: 1px solid var(--cor-primaria);
+    color: var(--cor-primaria);
+}
+
+.btn-outline-padaria:hover {
+    background-color: var(--cor-primaria);
+    color: #fff;
+}
+
+.step-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+}
+
+footer {
+    background-color: var(--cor-marrom-escuro);
+    color: #E7D8C9;
+}

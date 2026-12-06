@@ -1,0 +1,98 @@
+{% extends "loja/base.html" %}
+
+{% block content %}
+<section class="hero-padaria p-4 p-md-5 mb-4">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+            <span class="badge bg-warning text-dark mb-2">Sem filas &bull; Qualidade garantida por fornada</span>
+            <h1 class="display-6 fw-bold">Pão quentinho no seu horário, sem precisar enfrentar fila.</h1>
+            <p class="lead mb-4">
+                Faça seu pedido online e escolha entre <strong>Retirada Expressa Agendada</strong> no balcão
+                ou <strong>Delivery</strong> direto na sua casa.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="#cardapio" class="btn btn-warning btn-lg fw-semibold">Ver Cardápio de Hoje</a>
+                <a href="{% url 'loja:acompanhar_pedido' %}" class="btn btn-outline-light btn-lg">Rastrear meu Pedido</a>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="bg-white text-dark rounded-4 p-3 shadow-sm">
+                <h6 class="fw-bold text-uppercase text-muted mb-2">Como resolvemos seu dia</h6>
+                <ul class="list-unstyled mb-0 small">
+                    <li class="mb-2">⚡ <strong>Retirada Expressa:</strong> reserve online e retire sem pegar fila.</li>
+                    <li class="mb-2">🛵 <strong>Delivery Rápido:</strong> receba pães frescos sem sair de casa.</li>
+                    <li>🔥 <strong>Controle de Fornadas:</strong> transparência total do horário de cada fornada.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="cardapio" class="mb-4">
+    <div class="row g-3 align-items-center">
+        <div class="col-md-5">
+            <form method="get" class="d-flex gap-2">
+                {% if categoria_atual %}
+                    <input type="hidden" name="categoria" value="{{ categoria_atual.slug }}">
+                {% endif %}
+                <input type="text" name="q" value="{{ busca }}" class="form-control" placeholder="Buscar pão francês, croissant, bolo...">
+                <button type="submit" class="btn btn-padaria">Buscar</button>
+            </form>
+        </div>
+        <div class="col-md-7 d-flex flex-wrap gap-2 justify-content-md-end">
+            <a href="{% url 'loja:home' %}" class="btn btn-sm {% if not categoria_atual %}btn-padaria{% else %}btn-outline-padaria{% endif %}">
+                Todos
+            </a>
+            {% for cat in categorias %}
+                <a href="?categoria={{ cat.slug }}" class="btn btn-sm {% if categoria_atual.id == cat.id %}btn-padaria{% else %}btn-outline-padaria{% endif %}">
+                    {{ cat.nome }}
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<div class="row g-4">
+    {% for produto in produtos %}
+        <div class="col-sm-6 col-lg-3">
+            <div class="card card-produto h-100 p-3 d-flex flex-column">
+                <div class="emoji-vitrine mb-3">{{ produto.icone_emoji }}</div>
+                <div class="d-flex justify-content-between align-items-start mb-1">
+                    <span class="small text-muted">{{ produto.categoria.nome }}</span>
+                    {% if produto.fornada_quentinha %}
+                        <span class="badge badge-fornada">🔥 Fornada Quente</span>
+                    {% endif %}
+                </div>
+                <h5 class="fw-bold mb-1">
+                    <a href="{% url 'loja:produto_detalhe' produto.slug %}" class="text-decoration-none text-dark">
+                        {{ produto.nome }}
+                    </a>
+                </h5>
+                <p class="small text-muted flex-grow-1">{{ produto.descricao|truncatechars:90 }}</p>
+                <div class="small text-secondary mb-2">
+                    ⏰ {{ produto.horario_proxima_fornada }} &bull; Estoque: {{ produto.estoque }}
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <div>
+                        <span class="fs-5 fw-bold text-success">R$ {{ produto.preco|floatformat:2 }}</span>
+                        <div class="small text-muted">{{ produto.unidade }}</div>
+                    </div>
+                    <form method="post" action="{% url 'loja:adicionar_carrinho' produto.id %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="quantidade" value="1">
+                        <button type="submit" class="btn btn-padaria btn-sm" {% if produto.estoque == 0 %}disabled{% endif %}>
+                            {% if produto.estoque > 0 %}+ Adicionar{% else %}Esgotado{% endif %}
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <div class="alert alert-warning">
+                Nenhum produto encontrado para o filtro selecionado.
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

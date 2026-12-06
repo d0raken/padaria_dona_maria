@@ -1,0 +1,68 @@
+{% extends "loja/base.html" %}
+
+{% block title %}{{ produto.nome }} — Padaria da Maria{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'loja:home' %}">Cardápio</a></li>
+        <li class="breadcrumb-item active">{{ produto.nome }}</li>
+    </ol>
+</nav>
+
+<div class="card card-produto p-4 mb-4">
+    <div class="row g-4 align-items-center">
+        <div class="col-md-4">
+            <div class="emoji-vitrine" style="font-size: 6rem; padding: 2.5rem;">
+                {{ produto.icone_emoji }}
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="mb-2">
+                <span class="badge bg-secondary">{{ produto.categoria.nome }}</span>
+                {% if produto.fornada_quentinha %}
+                    <span class="badge badge-fornada ms-1">🔥 Fornada Quentinha</span>
+                {% endif %}
+            </div>
+            <h1 class="fw-bold">{{ produto.nome }}</h1>
+            <p class="lead text-muted">{{ produto.descricao }}</p>
+            <p class="small">
+                <strong>Próxima fornada:</strong> {{ produto.horario_proxima_fornada }} |
+                <strong>Unidade:</strong> {{ produto.unidade }} |
+                <strong>Disponíveis agora:</strong> {{ produto.estoque }}
+            </p>
+            <div class="fs-3 fw-bold text-success mb-3">R$ {{ produto.preco|floatformat:2 }}</div>
+
+            <form method="post" action="{% url 'loja:adicionar_carrinho' produto.id %}" class="d-flex align-items-center gap-3">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{% url 'loja:ver_carrinho' %}">
+                <div style="width: 110px;">
+                    <input type="number" name="quantidade" value="1" min="1" max="{{ produto.estoque }}" class="form-control">
+                </div>
+                <button type="submit" class="btn btn-padaria btn-lg" {% if produto.estoque == 0 %}disabled{% endif %}>
+                    Adicionar ao Carrinho
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% if relacionados %}
+<h4 class="fw-bold mb-3">Outros produtos da mesma categoria</h4>
+<div class="row g-3">
+    {% for item in relacionados %}
+        <div class="col-md-4">
+            <div class="card card-produto p-3">
+                <div class="d-flex align-items-center gap-3">
+                    <span style="font-size: 2rem;">{{ item.icone_emoji }}</span>
+                    <div>
+                        <a href="{% url 'loja:produto_detalhe' item.slug %}" class="fw-bold text-decoration-none text-dark">{{ item.nome }}</a>
+                        <div class="text-success fw-semibold">R$ {{ item.preco|floatformat:2 }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

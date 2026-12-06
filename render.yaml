@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: padaria-da-maria
+    runtime: python
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn padaria_project.wsgi:application"
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.3"
+      - key: DEBUG
+        value: "False"
+      - key: SECRET_KEY
+        generateValue: true

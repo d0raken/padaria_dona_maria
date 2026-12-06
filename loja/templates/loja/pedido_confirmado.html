@@ -1,0 +1,35 @@
+{% extends "loja/base.html" %}
+
+{% block title %}Pedido {{ pedido.codigo }} Confirmado{% endblock %}
+
+{% block content %}
+<div class="card card-produto p-4 p-md-5 text-center mx-auto" style="max-width: 720px;">
+    <div style="font-size: 4rem;">✅</div>
+    <h2 class="fw-bold mt-2">Pedido Confirmado!</h2>
+    <p class="lead">Guarde o código abaixo para acompanhar o preparo ou retirar sem fila no balcão:</p>
+    <div class="display-6 fw-bold text-primary my-2">{{ pedido.codigo }}</div>
+
+    <div class="text-start bg-light rounded-3 p-3 my-4">
+        <p class="mb-1"><strong>Cliente:</strong> {{ pedido.cliente_nome }} ({{ pedido.cliente_telefone }})</p>
+        <p class="mb-1"><strong>Modalidade:</strong> {{ pedido.get_tipo_entrega_display }}</p>
+        {% if pedido.tipo_entrega == "RETIRADA" %}
+            <p class="mb-1"><strong>Horário de Retirada:</strong> {{ pedido.horario_retirada }}</p>
+        {% else %}
+            <p class="mb-1"><strong>Endereço:</strong> {{ pedido.endereco_entrega }}</p>
+        {% endif %}
+        <p class="mb-1"><strong>Status Atual:</strong> <span class="badge bg-warning text-dark">{{ pedido.get_status_display }}</span></p>
+        <hr>
+        <ul class="mb-2">
+            {% for item in pedido.itens.all %}
+                <li>{{ item.quantidade }}x {{ item.produto.nome }} — R$ {{ item.subtotal|floatformat:2 }}</li>
+            {% endfor %}
+        </ul>
+        <div class="fw-bold fs-5">Total: R$ {{ pedido.total|floatformat:2 }}</div>
+    </div>
+
+    <div class="d-flex justify-content-center gap-2 flex-wrap">
+        <a href="{% url 'loja:acompanhar_pedido' %}?codigo={{ pedido.codigo }}" class="btn btn-padaria">Acompanhar Status</a>
+        <a href="{% url 'loja:home' %}" class="btn btn-outline-padaria">Voltar ao Cardápio</a>
+    </div>
+</div>
+{% endblock %}

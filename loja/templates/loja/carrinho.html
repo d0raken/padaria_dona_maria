@@ -1,0 +1,85 @@
+{% extends "loja/base.html" %}
+
+{% block title %}Meu Carrinho — Padaria da Maria{% endblock %}
+
+{% block content %}
+<h2 class="fw-bold mb-4">🛒 Meu Carrinho de Compras</h2>
+
+{% if itens %}
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card card-produto p-3">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Produto</th>
+                            <th>Preço Unit.</th>
+                            <th class="text-center">Quantidade</th>
+                            <th class="text-end">Subtotal</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in itens %}
+                        <tr>
+                            <td>
+                                <span class="me-2">{{ item.produto.icone_emoji }}</span>
+                                <strong>{{ item.produto.nome }}</strong>
+                            </td>
+                            <td>R$ {{ item.produto.preco|floatformat:2 }}</td>
+                            <td class="text-center">
+                                <form method="post" action="{% url 'loja:atualizar_carrinho' item.produto.id %}" class="d-inline-flex align-items-center gap-1">
+                                    {% csrf_token %}
+                                    <button name="acao" value="diminuir" class="btn btn-sm btn-outline-secondary">-</button>
+                                    <span class="px-2 fw-bold">{{ item.quantidade }}</span>
+                                    <button name="acao" value="aumentar" class="btn btn-sm btn-outline-secondary">+</button>
+                                </form>
+                            </td>
+                            <td class="text-end fw-semibold">R$ {{ item.subtotal|floatformat:2 }}</td>
+                            <td class="text-end">
+                                <form method="post" action="{% url 'loja:atualizar_carrinho' item.produto.id %}">
+                                    {% csrf_token %}
+                                    <button name="acao" value="remover" class="btn btn-sm btn-outline-danger">Remover</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card card-produto p-4">
+            <h5 class="fw-bold mb-3">Resumo do Pedido</h5>
+            <div class="d-flex justify-content-between mb-2">
+                <span>Subtotal dos produtos</span>
+                <strong>R$ {{ subtotal|floatformat:2 }}</strong>
+            </div>
+            <div class="small text-muted mb-3">
+                ⚡ Retirada Expressa no Balcão: <strong>Grátis</strong><br>
+                🛵 Delivery em domicílio: <strong>R$ {{ taxa_entrega|floatformat:2 }}</strong>
+            </div>
+            <hr>
+            <a href="{% url 'loja:checkout' %}" class="btn btn-padaria btn-lg w-100 mb-2">
+                Escolher Retirada ou Delivery
+            </a>
+            <a href="{% url 'loja:home' %}" class="btn btn-outline-padaria w-100">
+                Continuar Comprando
+            </a>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="card card-produto p-5 text-center">
+    <div style="font-size: 3.5rem;">🥐</div>
+    <h4 class="fw-bold mt-2">Seu carrinho ainda está vazio</h4>
+    <p class="text-muted">Adicione pães quentinhos para fazer sua retirada expressa ou pedir delivery.</p>
+    <div>
+        <a href="{% url 'loja:home' %}" class="btn btn-padaria btn-lg">Explorar o Cardápio</a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
